@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: ai-content-research-platform
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: MODEL
+        value: groq/openai/gpt-oss-20b
+      - key: STRATEGIST_MODEL
+        value: groq/qwen/qwen3.8-27b
+      - key: WRITER_MODEL
+        value: groq/openai/gpt-oss-20b
+      - key: LLM_TEMPERATURE
+        value: "0.3"
+      - key: LLM_MAX_TOKENS
+        value: "1500"
+      - key: LITELLM_LOCAL_MODEL_COST_MAP
+        value: "True"
