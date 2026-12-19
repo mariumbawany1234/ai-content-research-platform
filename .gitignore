@@ -1,5 +1,7 @@
 .venv/
 .env
+.env.local
+.vercel/
 __pycache__/
 *.pyc
 *.pyo

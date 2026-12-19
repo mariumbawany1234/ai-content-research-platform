@@ -91,6 +91,8 @@ ai-content-research-platform/
 ├── test_search.py              # Manual Tavily search verification script
 ├── Dockerfile                  # Production container image
 ├── render.yaml                 # Render Docker deployment blueprint
+├── vercel.json                 # Vercel Python/FastAPI Large Functions config
+├── .vercelignore               # Excludes local virtualenvs/tests from Vercel uploads
 ├── requirements.txt
 ├── .env.example
 └── README.md
@@ -189,11 +191,28 @@ pytest -v
 
 ## Production Deployment
 
-### Why Vercel Serverless Is Not Suitable
-Vercel Python Serverless Functions enforce a **250 MB uncompressed bundle size limit** (and short HTTP execution timeouts). Because `crewai` depends on `lancedb`, `litellm`, `pyarrow`, and `numpy` (totaling **>650 MB** uncompressed in site-packages), CrewAI cannot fit inside a Vercel serverless Python bundle without removing CrewAI itself.
+### Option 1: Vercel Deployment (Fluid Compute + Large Functions)
+Live Deployment: `https://ai-content-research-platform-zeta.vercel.app`
 
-### Recommended Deployment (Docker / Render / Railway / Cloud Run)
-This repository includes a production `Dockerfile` and `render.yaml` for containerized PaaS hosting (Render, Railway, Fly.io, or Google Cloud Run), which supports full CrewAI dependencies and multi-step execution times:
+Because `crewai` and its dependencies (`lancedb`, `pyarrow`, `litellm`, `numpy`) total ~729 MB uncompressed, they exceed Vercel's standard 500 MB Python bundle cap (`LAMBDA_SIZE_EXCEEDED`). To deploy CrewAI cleanly on Vercel without removing any agent or framework components:
+
+1. **Enable Fluid Compute** on the Vercel project (configured in project settings / `vercel project update --fluid-compute`).
+2. **Enable Large Functions (up to 5 GB)** by adding the environment variable:
+   ```env
+   VERCEL_SUPPORT_LARGE_FUNCTIONS=1
+   ```
+3. **Configure [vercel.json](vercel.json) and [.vercelignore](.vercelignore)** (`maxDuration: 300`, excluding `.venv/`, `tests/`, `outputs/`).
+4. **Configure writable `/tmp` storage**: [app.py](app.py) redirects `HOME` and `XDG_DATA_HOME` to `/tmp` when `VERCEL` is set so CrewAI never writes to read-only directories.
+5. **Set environment variables & deploy**:
+   ```bash
+   vercel env add VERCEL_SUPPORT_LARGE_FUNCTIONS production
+   vercel env add GROQ_API_KEY production
+   vercel env add TAVILY_API_KEY production
+   vercel deploy --prod
+   ```
+
+### Option 2: Docker / Render / Railway / Cloud Run
+This repository also includes a production `Dockerfile` and `render.yaml` for containerized PaaS hosting:
 
 ```bash
 # Build and run locally with Docker

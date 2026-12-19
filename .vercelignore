@@ -1,0 +1,14 @@
+.venv
+.git
+.vercel
+__pycache__
+*.pyc
+.pytest_cache
+outputs
+.env
+.env.local
+tests
+Dockerfile
+.dockerignore
+render.yaml
+test_search.py

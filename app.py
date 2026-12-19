@@ -2,6 +2,16 @@
 
 from __future__ import annotations
 
+import os
+
+# Ensure CrewAI writes only to /tmp in read-only serverless runtimes (e.g. Vercel)
+if os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
+    os.environ["HOME"] = "/tmp"
+    os.environ.setdefault("XDG_DATA_HOME", "/tmp")
+    os.environ.setdefault("CREWAI_TRACING_ENABLED", "false")
+    os.environ.setdefault("OTEL_SDK_DISABLED", "true")
+    os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+
 from fastapi import FastAPI, HTTPException
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
